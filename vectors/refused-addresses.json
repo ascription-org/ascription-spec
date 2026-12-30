@@ -1,0 +1,990 @@
+{
+  "title": "Synthetic vectors for the addresses the reference refuses to connect to (specification v3.7.0, N9)",
+  "status": "DRAFT. No outside cryptographic review has been made. Not for production use. SYNTHETIC. These are NOT known-answer tests: they were produced by the same repository that checks them.",
+  "specification": {
+    "version": "3.7.0",
+    "sha256_prefix": "f0008d57294f6bf8"
+  },
+  "what_this_is": "N9 of the specification is provisional and says only: refuse private, loopback and link-local addresses. The list tested here is the reference's own reading of that rule, not a rule of the specification: every block of the IANA IPv4 and IPv6 Special-Purpose Address Registries, IPv4 multicast, and all IPv6 space outside 2000::/3; an address in the IPv4-mapped block (::ffff:0:0/96) or in the NAT64 well-known prefix (64:ff9b::/96) is judged by the IPv4 address in its last 32 bits; anything that is not a plain IP address literal is refused. The registries were read on 2026-12-20.",
+  "how_to_read": {
+    "verdict": "`refused` is the expected answer for `address`, given as a string exactly as a resolver might return it.",
+    "accepted": "An accepted address is a number next to a boundary of a refused block, or space that no registry has been given. None is chosen for whose it is. Nothing connects to any address: the repository has no network adapter, and real key fetching is off."
+  },
+  "cases": [
+    {
+      "address": "0.0.0.0",
+      "refused": true,
+      "about": "0.0.0.0/8 \"This network\""
+    },
+    {
+      "address": "0.255.255.255",
+      "refused": true,
+      "about": "0.0.0.0/8 \"This network\""
+    },
+    {
+      "address": "1.0.0.0",
+      "refused": false,
+      "about": "next above 0.0.0.0/8"
+    },
+    {
+      "address": "10.0.0.0",
+      "refused": true,
+      "about": "10.0.0.0/8 Private-Use"
+    },
+    {
+      "address": "10.255.255.255",
+      "refused": true,
+      "about": "10.0.0.0/8 Private-Use"
+    },
+    {
+      "address": "9.255.255.255",
+      "refused": false,
+      "about": "next to 10.0.0.0/8"
+    },
+    {
+      "address": "11.0.0.0",
+      "refused": false,
+      "about": "next to 10.0.0.0/8"
+    },
+    {
+      "address": "100.64.0.0",
+      "refused": true,
+      "about": "100.64.0.0/10 Shared Address Space"
+    },
+    {
+      "address": "100.127.255.255",
+      "refused": true,
+      "about": "100.64.0.0/10 Shared Address Space"
+    },
+    {
+      "address": "100.63.255.255",
+      "refused": false,
+      "about": "next to 100.64.0.0/10"
+    },
+    {
+      "address": "100.128.0.0",
+      "refused": false,
+      "about": "next to 100.64.0.0/10"
+    },
+    {
+      "address": "127.0.0.0",
+      "refused": true,
+      "about": "127.0.0.0/8 Loopback"
+    },
+    {
+      "address": "127.0.0.1",
+      "refused": true,
+      "about": "127.0.0.0/8 Loopback"
+    },
+    {
+      "address": "127.255.255.255",
+      "refused": true,
+      "about": "127.0.0.0/8 Loopback"
+    },
+    {
+      "address": "126.255.255.255",
+      "refused": false,
+      "about": "next to 127.0.0.0/8"
+    },
+    {
+      "address": "128.0.0.0",
+      "refused": false,
+      "about": "next to 127.0.0.0/8"
+    },
+    {
+      "address": "169.254.0.0",
+      "refused": true,
+      "about": "169.254.0.0/16 Link Local"
+    },
+    {
+      "address": "169.254.169.254",
+      "refused": true,
+      "about": "169.254.0.0/16 Link Local"
+    },
+    {
+      "address": "169.254.255.255",
+      "refused": true,
+      "about": "169.254.0.0/16 Link Local"
+    },
+    {
+      "address": "169.253.255.255",
+      "refused": false,
+      "about": "next to 169.254.0.0/16"
+    },
+    {
+      "address": "169.255.0.0",
+      "refused": false,
+      "about": "next to 169.254.0.0/16"
+    },
+    {
+      "address": "172.16.0.0",
+      "refused": true,
+      "about": "172.16.0.0/12 Private-Use"
+    },
+    {
+      "address": "172.31.255.255",
+      "refused": true,
+      "about": "172.16.0.0/12 Private-Use"
+    },
+    {
+      "address": "172.15.255.255",
+      "refused": false,
+      "about": "next to 172.16.0.0/12"
+    },
+    {
+      "address": "172.32.0.0",
+      "refused": false,
+      "about": "next to 172.16.0.0/12"
+    },
+    {
+      "address": "192.0.0.0",
+      "refused": true,
+      "about": "192.0.0.0/24 IETF Protocol Assignments"
+    },
+    {
+      "address": "192.0.0.255",
+      "refused": true,
+      "about": "192.0.0.0/24 IETF Protocol Assignments"
+    },
+    {
+      "address": "192.0.0.9",
+      "refused": true,
+      "about": "192.0.0.0/24: two addresses inside it that the registry marks globally reachable (anycast services); the whole block is refused"
+    },
+    {
+      "address": "192.0.0.10",
+      "refused": true,
+      "about": "192.0.0.0/24: two addresses inside it that the registry marks globally reachable (anycast services); the whole block is refused"
+    },
+    {
+      "address": "191.255.255.255",
+      "refused": false,
+      "about": "next to 192.0.0.0/24"
+    },
+    {
+      "address": "192.0.1.0",
+      "refused": false,
+      "about": "next to 192.0.0.0/24"
+    },
+    {
+      "address": "192.0.2.0",
+      "refused": true,
+      "about": "192.0.2.0/24 Documentation (TEST-NET-1)"
+    },
+    {
+      "address": "192.0.2.255",
+      "refused": true,
+      "about": "192.0.2.0/24 Documentation (TEST-NET-1)"
+    },
+    {
+      "address": "192.0.1.255",
+      "refused": false,
+      "about": "next to 192.0.2.0/24"
+    },
+    {
+      "address": "192.0.3.0",
+      "refused": false,
+      "about": "next to 192.0.2.0/24"
+    },
+    {
+      "address": "192.31.196.0",
+      "refused": true,
+      "about": "192.31.196.0/24 AS112-v4: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.31.196.255",
+      "refused": true,
+      "about": "192.31.196.0/24 AS112-v4: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.31.195.255",
+      "refused": false,
+      "about": "next to 192.31.196.0/24"
+    },
+    {
+      "address": "192.31.197.0",
+      "refused": false,
+      "about": "next to 192.31.196.0/24"
+    },
+    {
+      "address": "192.52.193.0",
+      "refused": true,
+      "about": "192.52.193.0/24 AMT: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.52.193.255",
+      "refused": true,
+      "about": "192.52.193.0/24 AMT: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.52.192.255",
+      "refused": false,
+      "about": "next to 192.52.193.0/24"
+    },
+    {
+      "address": "192.52.194.0",
+      "refused": false,
+      "about": "next to 192.52.193.0/24"
+    },
+    {
+      "address": "192.88.99.0",
+      "refused": true,
+      "about": "192.88.99.0/24 Deprecated (6to4 Relay Anycast)"
+    },
+    {
+      "address": "192.88.99.255",
+      "refused": true,
+      "about": "192.88.99.0/24 Deprecated (6to4 Relay Anycast)"
+    },
+    {
+      "address": "192.88.98.255",
+      "refused": false,
+      "about": "next to 192.88.99.0/24"
+    },
+    {
+      "address": "192.88.100.0",
+      "refused": false,
+      "about": "next to 192.88.99.0/24"
+    },
+    {
+      "address": "192.168.0.0",
+      "refused": true,
+      "about": "192.168.0.0/16 Private-Use"
+    },
+    {
+      "address": "192.168.255.255",
+      "refused": true,
+      "about": "192.168.0.0/16 Private-Use"
+    },
+    {
+      "address": "192.167.255.255",
+      "refused": false,
+      "about": "next to 192.168.0.0/16"
+    },
+    {
+      "address": "192.169.0.0",
+      "refused": false,
+      "about": "next to 192.168.0.0/16"
+    },
+    {
+      "address": "192.175.48.0",
+      "refused": true,
+      "about": "192.175.48.0/24 Direct Delegation AS112 Service: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.175.48.255",
+      "refused": true,
+      "about": "192.175.48.0/24 Direct Delegation AS112 Service: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "192.175.47.255",
+      "refused": false,
+      "about": "next to 192.175.48.0/24"
+    },
+    {
+      "address": "192.175.49.0",
+      "refused": false,
+      "about": "next to 192.175.48.0/24"
+    },
+    {
+      "address": "198.18.0.0",
+      "refused": true,
+      "about": "198.18.0.0/15 Benchmarking"
+    },
+    {
+      "address": "198.19.255.255",
+      "refused": true,
+      "about": "198.18.0.0/15 Benchmarking"
+    },
+    {
+      "address": "198.17.255.255",
+      "refused": false,
+      "about": "next to 198.18.0.0/15"
+    },
+    {
+      "address": "198.20.0.0",
+      "refused": false,
+      "about": "next to 198.18.0.0/15"
+    },
+    {
+      "address": "198.51.100.0",
+      "refused": true,
+      "about": "198.51.100.0/24 Documentation (TEST-NET-2)"
+    },
+    {
+      "address": "198.51.100.255",
+      "refused": true,
+      "about": "198.51.100.0/24 Documentation (TEST-NET-2)"
+    },
+    {
+      "address": "198.51.99.255",
+      "refused": false,
+      "about": "next to 198.51.100.0/24"
+    },
+    {
+      "address": "198.51.101.0",
+      "refused": false,
+      "about": "next to 198.51.100.0/24"
+    },
+    {
+      "address": "203.0.113.0",
+      "refused": true,
+      "about": "203.0.113.0/24 Documentation (TEST-NET-3)"
+    },
+    {
+      "address": "203.0.113.255",
+      "refused": true,
+      "about": "203.0.113.0/24 Documentation (TEST-NET-3)"
+    },
+    {
+      "address": "203.0.112.255",
+      "refused": false,
+      "about": "next to 203.0.113.0/24"
+    },
+    {
+      "address": "203.0.114.0",
+      "refused": false,
+      "about": "next to 203.0.113.0/24"
+    },
+    {
+      "address": "224.0.0.0",
+      "refused": true,
+      "about": "224.0.0.0/4 Multicast"
+    },
+    {
+      "address": "224.0.0.251",
+      "refused": true,
+      "about": "224.0.0.0/4 Multicast"
+    },
+    {
+      "address": "239.255.255.255",
+      "refused": true,
+      "about": "224.0.0.0/4 Multicast"
+    },
+    {
+      "address": "223.255.255.255",
+      "refused": false,
+      "about": "next below 224.0.0.0/4"
+    },
+    {
+      "address": "240.0.0.0",
+      "refused": true,
+      "about": "240.0.0.0/4 Reserved"
+    },
+    {
+      "address": "255.255.255.254",
+      "refused": true,
+      "about": "240.0.0.0/4 Reserved"
+    },
+    {
+      "address": "255.255.255.255",
+      "refused": true,
+      "about": "255.255.255.255 Limited Broadcast"
+    },
+    {
+      "address": "::",
+      "refused": true,
+      "about": "::/128 Unspecified Address"
+    },
+    {
+      "address": "::1",
+      "refused": true,
+      "about": "::1/128 Loopback Address"
+    },
+    {
+      "address": "::2",
+      "refused": true,
+      "about": "outside 2000::/3 (::/8, Reserved by IETF)"
+    },
+    {
+      "address": "ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "outside 2000::/3 (::/8, Reserved by IETF)"
+    },
+    {
+      "address": "::10.0.0.1",
+      "refused": true,
+      "about": "::/96, the deprecated IPv4-compatible form: never judged by the IPv4 address it carries"
+    },
+    {
+      "address": "::11.0.0.1",
+      "refused": true,
+      "about": "::/96, the deprecated IPv4-compatible form: never judged by the IPv4 address it carries"
+    },
+    {
+      "address": "::ffff:0:11.0.0.1",
+      "refused": true,
+      "about": "::ffff:0:0:0/96, the IPv4-translated form: outside 2000::/3"
+    },
+    {
+      "address": "64:ff9b:1::",
+      "refused": true,
+      "about": "64:ff9b:1::/48 NAT64, local use: refused whole"
+    },
+    {
+      "address": "64:ff9b:1:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "64:ff9b:1::/48 NAT64, local use: refused whole"
+    },
+    {
+      "address": "64:ff9b:1::11.0.0.1",
+      "refused": true,
+      "about": "64:ff9b:1::/48 NAT64, local use: never judged by an IPv4 address inside it (here 11.0.0.1 in the last 32 bits)"
+    },
+    {
+      "address": "64:ff9b::1:11.0.0.1",
+      "refused": true,
+      "about": "next to 64:ff9b::/96: one bit set above the last 32, so not in the block, with 11.0.0.1 in the last 32 bits; outside 2000::/3"
+    },
+    {
+      "address": "64:ff9b:0:1::11.0.0.1",
+      "refused": true,
+      "about": "next to 64:ff9b::/96: one bit set above the last 32, so not in the block, with 11.0.0.1 in the last 32 bits; outside 2000::/3"
+    },
+    {
+      "address": "100::",
+      "refused": true,
+      "about": "100::/64 Discard-Only Address Block"
+    },
+    {
+      "address": "100::ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "100::/64 Discard-Only Address Block"
+    },
+    {
+      "address": "100:0:0:1::",
+      "refused": true,
+      "about": "100:0:0:1::/64 Dummy IPv6 Prefix"
+    },
+    {
+      "address": "100:0:0:1:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "100:0:0:1::/64 Dummy IPv6 Prefix"
+    },
+    {
+      "address": "1000::",
+      "refused": true,
+      "about": "outside 2000::/3 (1000::/4, Reserved by IETF)"
+    },
+    {
+      "address": "1fff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "outside 2000::/3 (1000::/4, Reserved by IETF)"
+    },
+    {
+      "address": "2000::",
+      "refused": false,
+      "about": "the first and last address of 2000::/3 outside its special-purpose blocks"
+    },
+    {
+      "address": "3fff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "the first and last address of 2000::/3 outside its special-purpose blocks"
+    },
+    {
+      "address": "4000::",
+      "refused": true,
+      "about": "outside 2000::/3 (4000::/3 and above, Reserved by IETF)"
+    },
+    {
+      "address": "5eff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "outside 2000::/3 (4000::/3 and above, Reserved by IETF)"
+    },
+    {
+      "address": "8000::",
+      "refused": true,
+      "about": "outside 2000::/3 (4000::/3 and above, Reserved by IETF)"
+    },
+    {
+      "address": "e000::",
+      "refused": true,
+      "about": "outside 2000::/3 (4000::/3 and above, Reserved by IETF)"
+    },
+    {
+      "address": "fbff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "outside 2000::/3 (4000::/3 and above, Reserved by IETF)"
+    },
+    {
+      "address": "5f00::",
+      "refused": true,
+      "about": "5f00::/16 Segment Routing (SRv6) SIDs"
+    },
+    {
+      "address": "5f00:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "5f00::/16 Segment Routing (SRv6) SIDs"
+    },
+    {
+      "address": "fc00::",
+      "refused": true,
+      "about": "fc00::/7 Unique-Local"
+    },
+    {
+      "address": "fd00::1",
+      "refused": true,
+      "about": "fc00::/7 Unique-Local"
+    },
+    {
+      "address": "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "fc00::/7 Unique-Local"
+    },
+    {
+      "address": "fe80::",
+      "refused": true,
+      "about": "fe80::/10 Link-Local Unicast"
+    },
+    {
+      "address": "fe80::1",
+      "refused": true,
+      "about": "fe80::/10 Link-Local Unicast"
+    },
+    {
+      "address": "febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "fe80::/10 Link-Local Unicast"
+    },
+    {
+      "address": "fec0::",
+      "refused": true,
+      "about": "fec0::/10 Reserved by IETF (formerly site-local)"
+    },
+    {
+      "address": "feff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "fec0::/10 Reserved by IETF (formerly site-local)"
+    },
+    {
+      "address": "ff00::",
+      "refused": true,
+      "about": "ff00::/8 Multicast"
+    },
+    {
+      "address": "ff02::1",
+      "refused": true,
+      "about": "ff00::/8 Multicast"
+    },
+    {
+      "address": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "ff00::/8 Multicast"
+    },
+    {
+      "address": "2001::",
+      "refused": true,
+      "about": "2001::/23 IETF Protocol Assignments"
+    },
+    {
+      "address": "2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "2001::/23 IETF Protocol Assignments"
+    },
+    {
+      "address": "2001::1",
+      "refused": true,
+      "about": "2001::/32 TEREDO, inside 2001::/23"
+    },
+    {
+      "address": "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "2001::/32 TEREDO, inside 2001::/23"
+    },
+    {
+      "address": "2001:2::1",
+      "refused": true,
+      "about": "2001:2::/48 Benchmarking, inside 2001::/23"
+    },
+    {
+      "address": "2001:1::1",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:1::2",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:1::3",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:3::1",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:4:112::1",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:20::1",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2001:30::1",
+      "refused": true,
+      "about": "2001::/23: blocks inside it that the registry marks globally reachable (anycast services, AMT, AS112-v6, ORCHIDv2, DETs); the whole block is refused"
+    },
+    {
+      "address": "2000:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "next to 2001::/23"
+    },
+    {
+      "address": "2001:200::",
+      "refused": false,
+      "about": "next to 2001::/23"
+    },
+    {
+      "address": "2001:db8::",
+      "refused": true,
+      "about": "2001:db8::/32 Documentation"
+    },
+    {
+      "address": "2001:db8::1",
+      "refused": true,
+      "about": "2001:db8::/32 Documentation"
+    },
+    {
+      "address": "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "2001:db8::/32 Documentation"
+    },
+    {
+      "address": "2001:db7:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "next to 2001:db8::/32"
+    },
+    {
+      "address": "2001:db9::",
+      "refused": false,
+      "about": "next to 2001:db8::/32"
+    },
+    {
+      "address": "2002::",
+      "refused": true,
+      "about": "2002::/16 6to4, whatever IPv4 address it carries"
+    },
+    {
+      "address": "2002:b00:1::1",
+      "refused": true,
+      "about": "2002::/16 6to4, whatever IPv4 address it carries"
+    },
+    {
+      "address": "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "2002::/16 6to4, whatever IPv4 address it carries"
+    },
+    {
+      "address": "2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "next to 2002::/16"
+    },
+    {
+      "address": "2003::",
+      "refused": false,
+      "about": "next to 2002::/16"
+    },
+    {
+      "address": "2620:4f:8000::",
+      "refused": true,
+      "about": "2620:4f:8000::/48 Direct Delegation AS112 Service: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "2620:4f:8000:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "2620:4f:8000::/48 Direct Delegation AS112 Service: marked globally reachable in the registry; refused as a special-purpose block"
+    },
+    {
+      "address": "2620:4f:7fff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "next to 2620:4f:8000::/48"
+    },
+    {
+      "address": "2620:4f:8001::",
+      "refused": false,
+      "about": "next to 2620:4f:8000::/48"
+    },
+    {
+      "address": "3fff::",
+      "refused": true,
+      "about": "3fff::/20 Documentation"
+    },
+    {
+      "address": "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": true,
+      "about": "3fff::/20 Documentation"
+    },
+    {
+      "address": "3ffe:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "refused": false,
+      "about": "next to 3fff::/20"
+    },
+    {
+      "address": "3fff:1000::",
+      "refused": false,
+      "about": "next to 3fff::/20"
+    },
+    {
+      "address": "3000::10",
+      "refused": false,
+      "about": "inside 2000::/3, in 3000::/5, which IANA holds and has given to no registry; the tests use this space for their simulated hosts"
+    },
+    {
+      "address": "3000::20",
+      "refused": false,
+      "about": "inside 2000::/3, in 3000::/5, which IANA holds and has given to no registry; the tests use this space for their simulated hosts"
+    },
+    {
+      "address": "::ffff:127.0.0.1",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:10.0.0.1",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:100.64.0.1",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:169.254.169.254",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:198.18.0.1",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:224.0.0.1",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:255.255.255.255",
+      "refused": true,
+      "about": "IPv4-mapped, carrying a refused IPv4 address"
+    },
+    {
+      "address": "::ffff:7f00:1",
+      "refused": true,
+      "about": "IPv4-mapped, written in hexadecimal groups (127.0.0.1 and 10.0.0.1)"
+    },
+    {
+      "address": "0:0:0:0:0:ffff:a00:1",
+      "refused": true,
+      "about": "IPv4-mapped, written in hexadecimal groups (127.0.0.1 and 10.0.0.1)"
+    },
+    {
+      "address": "0:0:0:0:0:FFFF:0A00:0001",
+      "refused": true,
+      "about": "IPv4-mapped, written in hexadecimal groups (127.0.0.1 and 10.0.0.1)"
+    },
+    {
+      "address": "::ffff:11.0.0.1",
+      "refused": false,
+      "about": "IPv4-mapped, carrying an IPv4 address that is not refused (11.0.0.1)"
+    },
+    {
+      "address": "::ffff:b00:1",
+      "refused": false,
+      "about": "IPv4-mapped, carrying an IPv4 address that is not refused (11.0.0.1)"
+    },
+    {
+      "address": "64:ff9b::11.0.0.1",
+      "refused": false,
+      "about": "64:ff9b::/96 carrying an IPv4 address that is not refused (11.0.0.1), in both spellings"
+    },
+    {
+      "address": "64:ff9b::b00:1",
+      "refused": false,
+      "about": "64:ff9b::/96 carrying an IPv4 address that is not refused (11.0.0.1), in both spellings"
+    },
+    {
+      "address": "64:ff9b::",
+      "refused": true,
+      "about": "64:ff9b::/96, first and last address: carrying 0.0.0.0 and 255.255.255.255"
+    },
+    {
+      "address": "64:ff9b::ffff:ffff",
+      "refused": true,
+      "about": "64:ff9b::/96, first and last address: carrying 0.0.0.0 and 255.255.255.255"
+    },
+    {
+      "address": "64:ff9b::10.0.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a private IPv4 address"
+    },
+    {
+      "address": "64:ff9b::172.16.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a private IPv4 address"
+    },
+    {
+      "address": "64:ff9b::192.168.1.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a private IPv4 address"
+    },
+    {
+      "address": "64:ff9b::a00:1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a private IPv4 address"
+    },
+    {
+      "address": "64:ff9b::127.0.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a loopback IPv4 address"
+    },
+    {
+      "address": "64:ff9b::7f00:1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a loopback IPv4 address"
+    },
+    {
+      "address": "64:ff9b::169.254.169.254",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a link-local IPv4 address (169.254.169.254, where many networks serve instance metadata)"
+    },
+    {
+      "address": "64:ff9b::a9fe:a9fe",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a link-local IPv4 address (169.254.169.254, where many networks serve instance metadata)"
+    },
+    {
+      "address": "64:ff9b::100.64.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying an IPv4 address in the shared address space (100.64.0.0/10)"
+    },
+    {
+      "address": "64:ff9b::100.127.255.255",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying an IPv4 address in the shared address space (100.64.0.0/10)"
+    },
+    {
+      "address": "64:ff9b::224.0.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a multicast or reserved IPv4 address"
+    },
+    {
+      "address": "64:ff9b::240.0.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a multicast or reserved IPv4 address"
+    },
+    {
+      "address": "64:ff9b::198.18.0.1",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a benchmarking or documentation IPv4 address (192.0.2.33 is the example of RFC 6052 itself)"
+    },
+    {
+      "address": "64:ff9b::192.0.2.33",
+      "refused": true,
+      "about": "64:ff9b::/96 carrying a benchmarking or documentation IPv4 address (192.0.2.33 is the example of RFC 6052 itself)"
+    },
+    {
+      "address": "64:ff9b::9.255.255.255",
+      "refused": false,
+      "about": "64:ff9b::/96 carrying the IPv4 addresses next to 10.0.0.0/8"
+    },
+    {
+      "address": "64:ff9b::11.0.0.0",
+      "refused": false,
+      "about": "64:ff9b::/96 carrying the IPv4 addresses next to 10.0.0.0/8"
+    },
+    {
+      "address": "",
+      "refused": true,
+      "about": "not an IP address literal"
+    },
+    {
+      "address": "not-an-address",
+      "refused": true,
+      "about": "not an IP address literal"
+    },
+    {
+      "address": "operator.example",
+      "refused": true,
+      "about": "not an IP address literal"
+    },
+    {
+      "address": "localhost",
+      "refused": true,
+      "about": "not an IP address literal"
+    },
+    {
+      "address": "1.2.3",
+      "refused": true,
+      "about": "an IPv4 address in a form other than four decimal numbers"
+    },
+    {
+      "address": "011.0.0.1",
+      "refused": true,
+      "about": "an IPv4 address in a form other than four decimal numbers"
+    },
+    {
+      "address": "0x0b.0.0.1",
+      "refused": true,
+      "about": "an IPv4 address in a form other than four decimal numbers"
+    },
+    {
+      "address": "184549377",
+      "refused": true,
+      "about": "an IPv4 address in a form other than four decimal numbers"
+    },
+    {
+      "address": "11.0.0.1.",
+      "refused": true,
+      "about": "an IPv4 address in a form other than four decimal numbers"
+    },
+    {
+      "address": " 11.0.0.1",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "11.0.0.1 ",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "11.0.0.1/8",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "11.0.0.1:443",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "[3000::10]",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "3000::10/64",
+      "refused": true,
+      "about": "an address with something added"
+    },
+    {
+      "address": "fe80::1%eth0",
+      "refused": true,
+      "about": "an IPv6 address with a zone identifier"
+    },
+    {
+      "address": "3000::10%1",
+      "refused": true,
+      "about": "an IPv6 address with a zone identifier"
+    }
+  ]
+}

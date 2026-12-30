@@ -1,0 +1,1147 @@
+{
+  "title": "Synthetic vectors for reading a provider's key set (specification v3.7.0, A.3)",
+  "status": "DRAFT. No outside cryptographic review has been made. Not for production use. SYNTHETIC. These are NOT known-answer tests: they were produced by the same repository that checks them.",
+  "specification": {
+    "version": "3.7.0",
+    "sha256_prefix": "f0008d57294f6bf8"
+  },
+  "what_this_is": "Two things are tested here. First, rules of the specification (A.2 and A.3): in a fetched key set an entry that cannot be read is not a key and does not spoil the set; an entry cannot be read if it is not a JSON object or if anything in it breaks A.2's rules for JSON (a duplicate member name, a number no double can hold, a string with an unpaired surrogate, nesting more than 32 levels below its own members); an entry whose member that its row of Appendix B reads is absent, is not a string or is not the one unpadded base64url encoding of its bytes is still a key, and if it is the one the token selects the token is invalid; a pinned entry that cannot be read is refused when the list is configured, and so is a pinned key whose `alg` is a row of Appendix B and whose string member that the row reads is not such an encoding. Second, the reference's own reading, not a rule of the specification, of what the specification does not say, which is how the outer object of a key set is read: a fetched key set is refused as a whole only if it is not UTF-8, is not JSON, is not an object, has a duplicate top-level member name, or has no `keys` array.",
+  "keys": {
+    "note": "Every private key is derived from its label (UTF-8): SHA-256 of the label is the Ed25519 seed. Published. Never use. The provider's signing key is that of vectors/attribution-check.json.",
+    "labels": {
+      "unselected": "SYNTHETIC key-set case: a provider key that the token does not name (Ed25519). Published. Never use.",
+      "twin": "SYNTHETIC key-set case: a second key under the token's kid (Ed25519). Published. Never use."
+    }
+  },
+  "base": {
+    "note": "Every case checks this one bundle. `keyFile` is the provider's key file at `{issuer}/.well-known/aauth-agent.json`; a case's `keySet` is what its `jwks_uri` answers with status 200. Nothing is fetched from a network: the documents are handed to the reference by a simulated one.",
+    "from": "vectors/attribution-check.json, case valid-ed25519",
+    "issuer": "https://operator.example",
+    "token": {
+      "kid": "SYNTHETIC-op-key-1",
+      "alg": "Ed25519"
+    },
+    "now": 1797000100,
+    "relyingParty": {
+      "origin": "https://data.example"
+    },
+    "policy": {},
+    "ascriptionPins": {
+      "operator.example": [
+        {
+          "provider": "operator.example",
+          "type": "aauth-1.0-draft-00"
+        }
+      ]
+    },
+    "bundle": "{\"signed_act\":\"eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYXNjcmlwdGlvbi1hY3Qrand0In0.eyJpc3MiOiJhYXV0aDpRbTd0WDJ2UjljTHA0WnNXOG5LZDNBQG9wZXJhdG9yLmV4YW1wbGUiLCJhdWQiOiJodHRwczovL2RhdGEuZXhhbXBsZSIsImFzY3JpcHRpb24iOnsiZG9tYWluIjoib3BlcmF0b3IuZXhhbXBsZSIsInR5cGUiOiJhYXV0aC0xLjAtZHJhZnQtMDAifSwiaWF0IjoxNzk3MDAwMDAwLCJleHAiOjE3OTcwMDAzMDAsImp0aSI6IlNZTlRIRVRJQy03YzFlIiwicmVxdWVzdCI6eyJhY3Rpb24iOiJzdW1tYXJpemUiLCJjb250ZW50X3NoYTI1NiI6ImdvUG8zSlVhblhNU21md24zTkhyWkpXX05yR0pVall1T2R3VDBTX0hRTDAifX0.gRBy_o044yca7HxwPIla0bv3imt5929BbQioKvICPZ71IfOe7dn-2C0QENJlvHXpcPRKVEIyUOdcztMZZeOcDQ\",\"agent_token\":\"eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtYWdlbnQrand0Iiwia2lkIjoiU1lOVEhFVElDLW9wLWtleS0xIn0.eyJpc3MiOiJodHRwczovL29wZXJhdG9yLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6UW03dFgydlI5Y0xwNFpzVzhuS2QzQUBvcGVyYXRvci5leGFtcGxlIiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6IlJjZFp4d25halpoRnMyeHZBVFlvU1pabWZHLW1RUEctRzdTNllNM0xuNjAiLCJhbGciOiJFZDI1NTE5In19LCJhc2NyaXB0aW9uX2RvbWFpbiI6Im9wZXJhdG9yLmV4YW1wbGUiLCJqdGkiOiJTWU5USEVUSUMtdDEiLCJpYXQiOjE3OTcwMDAwMDAsImV4cCI6MTc5NzA4NjQwMH0.Fe-kc7D0Q4tfTTPVnglgQN1Ex7qkDQpNtaKHxLVbFjSo9iyV_15uB7xHn0qsARgtSD0w-TsYu76Z-H-e6N-_BQ\"}",
+    "keyFile": "{\"issuer\":\"https://operator.example\",\"jwks_uri\":\"https://operator.example/.well-known/jwks.json\"}"
+  },
+  "how_to_read": {
+    "cases": "`keySet` is the key set document as text; `keySetBase64url` is used instead where the document is not UTF-8. `expect.set` is `refused` when the document is refused as a whole, and `read` with the number of keys in it otherwise. `verdict` is the verdict on the base bundle with the provider's keys taken from that document; `reason` is this implementation's diagnostic code, not part of the specification.",
+    "pinned": "`entries` is the list pinned for the issuer. `configuration` says whether the list is refused when it is configured; for an accepted list, `verdict` is the verdict on the base bundle. No pinned case fetches anything.",
+    "not_expressible": "A pinned entry that holds a number that is not finite, or a value that is not JSON data at all, cannot be written in this file; those are covered by tests."
+  },
+  "cases": [
+    {
+      "id": "set-good-key-alone",
+      "about": "Control: the key the token names, alone.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-good-key-and-another",
+      "about": "Control: a second sound key under another kid.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-unknown-kty",
+      "about": "An unselected key of a key type and algorithm nobody implements (pin L:2371, second half).",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"XYZ\",\"alg\":\"FUTURE-1\",\"kid\":\"k9\",\"blob\":\"AA\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-entries-that-are-not-objects",
+      "about": "Entries that are a number, a string, null, true and an array are not keys.",
+      "keySet": "{\"keys\":[7,\"x\",null,true,[],{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-number-out-of-range",
+      "about": "An unselected key holds a number no double can hold. It is not a key; the set stands.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"exp\":1e400}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-duplicate-name",
+      "about": "An unselected key has a duplicate member name. It is not a key; the set stands.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"use\":\"sig\",\"use\":\"sig\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-unpaired-surrogate",
+      "about": "An unselected key holds an escaped unpaired surrogate. It is not a key; the set stands.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"note\":\"\\ud800\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-nested-33-deep",
+      "about": "An unselected key is nested 33 levels below its own members, one more than the strict reader allows. It is not a key; the set stands.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"x5c\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unselected-nested-32-deep",
+      "about": "The same with 32 levels, which the strict reader allows: it is a key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"x5c\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unreadable-entry-before-the-selected-key",
+      "about": "The unreadable entry comes first.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"exp\":1e400},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unreadable-entries-around-the-selected-key",
+      "about": "Unreadable entries before and after the selected key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"use\":\"sig\",\"use\":\"sig\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"note\":\"\\ud800\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"x5c\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unknown-member-out-of-range",
+      "about": "A top-level member nobody understands holds 1e400. RFC 7517: such a member is ignored.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}],\"ttl\":1e400}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unknown-member-duplicate-inside",
+      "about": "A top-level member nobody understands holds an object with a duplicate name.",
+      "keySet": "{\"meta\":{\"a\":1,\"a\":2},\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-unknown-member-name-unpaired-surrogate",
+      "about": "A top-level member nobody understands has an escaped unpaired surrogate in its name.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}],\"\\ud800\":1}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-whitespace-everywhere",
+      "about": "JSON whitespace wherever the grammar allows it.",
+      "keySet": " {\r\n\t\"keys\" :\t[ {\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"} ,\n {\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\"}\r\n] }\n",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-string-holds-the-text-of-a-key",
+      "about": "An unselected key has a string value made of quotes, brackets, commas and the text of the selected key. The text inside the string is not an entry.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"note\":\"\\\"],{\\\"keys\\\":[{\\\"kty\\\":\\\"OKP\\\",\\\"crv\\\":\\\"Ed25519\\\",\\\"x\\\":\\\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\\\",\\\"alg\\\":\\\"Ed25519\\\",\\\"kid\\\":\\\"SYNTHETIC-op-key-1\\\"}]},[{\\\"kty\\\":\\\"OKP\\\",\\\"crv\\\":\\\"Ed25519\\\",\\\"x\\\":\\\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\\\",\\\"alg\\\":\\\"Ed25519\\\",\\\"kid\\\":\\\"SYNTHETIC-op-key-1\\\"},\\\\\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-twin-unreadable-good-readable",
+      "about": "Two entries carry the token's kid and alg; the second is unreadable (a duplicate name). It is not a key, so one key matches, and the token verifies under it.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"iMKL2OW8aY5b8JO-IJMhEvfZAlRL9fFqDukdkuKEc98\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"use\":\"sig\",\"use\":\"sig\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-good-unreadable-twin-readable",
+      "about": "Two entries carry the token's kid and alg; the one that would verify the token is unreadable. The readable one is selected and the signature fails under it: the unreadable entry is never used.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"exp\":1e400},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"iMKL2OW8aY5b8JO-IJMhEvfZAlRL9fFqDukdkuKEc98\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-equation-failed"
+      }
+    },
+    {
+      "id": "set-two-readable-keys-same-kid-and-alg",
+      "about": "Two readable keys carry the token's kid and alg: no single key (A.3).",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"iMKL2OW8aY5b8JO-IJMhEvfZAlRL9fFqDukdkuKEc98\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-number-out-of-range",
+      "about": "The entry the token names holds 1e400 in a member nobody understands. It is not a key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"exp\":1e400}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-duplicate-name",
+      "about": "The entry the token names has a duplicate member name. It is not a key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"use\":\"sig\",\"use\":\"sig\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-unpaired-surrogate",
+      "about": "The entry the token names holds an escaped unpaired surrogate. It is not a key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"note\":\"\\ud800\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-nested-33-deep",
+      "about": "The entry the token names is nested deeper than the strict reader allows. It is not a key.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"x5c\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-entry-two-kids-first-is-the-tokens",
+      "about": "An entry has two kid members; the first is the token's. Which one counts would depend on the parser, so the entry is not a key.",
+      "keySet": "{\"keys\":[{\"kid\":\"SYNTHETIC-op-key-1\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-entry-two-kids-last-is-the-tokens",
+      "about": "An entry has two kid members; the last is the token's. It is not a key either.",
+      "keySet": "{\"keys\":[{\"kid\":\"SYNTHETIC-unselected\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-key-text-only-inside-a-string",
+      "about": "The text of the key that would verify the token appears only inside a string value of another key. It is never an entry, so no key matches.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"note\":\"\\\"},{\\\"kty\\\":\\\"OKP\\\",\\\"crv\\\":\\\"Ed25519\\\",\\\"x\\\":\\\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\\\",\\\"alg\\\":\\\"Ed25519\\\",\\\"kid\\\":\\\"SYNTHETIC-op-key-1\\\"},{\\\"x\\\":\\\"\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-keys-empty",
+      "about": "An empty keys array.",
+      "keySet": "{\"keys\":[]}",
+      "expect": {
+        "set": "read",
+        "keys": 0
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-key-has-d",
+      "about": "The fetched key the token names carries a member d (a SYNTHETIC private part, from a published label). It is a readable key, it is selected, and the token is refused.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\",\"d\":\"lS-BefJOsUrdtbBCec_Z7xVd3xJ7S1H9YcBE-NIR8II\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-key-private"
+      }
+    },
+    {
+      "id": "set-unselected-key-has-d",
+      "about": "A fetched key the token does not name carries a member d. Only the selected key is looked at.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"d\":\"CbfQjTJFIfThfu5c9Ey7MMwLdd5ovKEHeuZ6i1fs2UU\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-selected-key-x-unused-bits",
+      "about": "The fetched key the token names has its x written with an unused last bit set. It decodes to the provider's key; it is not such an encoding, so the token is invalid. It is neither a kid miss nor a failed signature, so no refresh is spent on it.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKl\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-unselected-key-x-unused-bits",
+      "about": "A fetched key the token does not name has its x written with an unused last bit set. Only the selected key is looked at.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEJ\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "set-two-keys-same-kid-and-alg-one-x-unused-bits",
+      "about": "Two fetched keys carry the token's kid and alg: the provider's key, and a copy of it whose x is written with an unused last bit set. An entry with a badly encoded member still counts as a key when the token's key is selected, so more than one matches and the token is invalid.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKl\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-key-x-absent",
+      "about": "The fetched key the token names has no x. An entry is not unreadable because a member its row reads is absent: it is a key, it is selected, and the token is invalid. No refresh is spent on it.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-selected-key-x-is-number",
+      "about": "The fetched key the token names has an x that is a number. It is a key, it is selected, and the token is invalid.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":7,\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 1
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-two-keys-same-kid-and-alg-one-x-absent",
+      "about": "Two fetched keys carry the token's kid and alg: the provider's key, and a copy of it with no x. The copy still counts as a key when the token's key is selected, so more than one matches and the token is invalid.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "read",
+        "keys": 2
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-two-keys-members",
+      "about": "Two top-level members named keys. Choosing one would be a guess (RFC 7517 section 5 allows rejecting the set).",
+      "keySet": "{\"keys\":[],\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-duplicate-top-level-name-escaped",
+      "about": "The second keys member is written with an escape; names are compared after unescaping.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}],\"\\u006beys\":[]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-duplicate-top-level-name-other",
+      "about": "A duplicate top-level name other than keys.",
+      "keySet": "{\"a\":1,\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}],\"a\":2}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-keys-not-an-array",
+      "about": "keys is an object.",
+      "keySet": "{\"keys\":{\"0\":{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}}}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-no-keys-member",
+      "about": "No keys member.",
+      "keySet": "{\"jwks\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-not-an-object",
+      "about": "The document is an array.",
+      "keySet": "[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-trailing-comma",
+      "about": "Not JSON: a trailing comma in keys.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-unterminated-string-in-unselected-entry",
+      "about": "Not JSON: an unselected entry has a string that never ends.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kid\":\"k9\",\"note\":\"abc}]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-control-character-in-unselected-entry",
+      "about": "Not JSON: a raw line feed inside a string of an unselected entry.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"},{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-unselected\",\"note\":\"a\nb\"}]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-text-after-the-document",
+      "about": "Not JSON: text after the closing brace.",
+      "keySet": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]} x",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-byte-order-mark",
+      "about": "A byte order mark before the document. It is not JSON whitespace.",
+      "keySet": "﻿{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk\",\"alg\":\"Ed25519\",\"kid\":\"SYNTHETIC-op-key-1\"}]}",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "set-not-utf8-in-unselected-entry",
+      "about": "The bytes are not UTF-8: one 0xFF byte inside a string of an unselected entry. There is no text to read.",
+      "keySetBase64url": "eyJrZXlzIjpbeyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImRIeVRJOHNIbVpQMDg4aU9LR2lOTU9IRU5CbnF0aU95ejNrZzRpUktOS2siLCJhbGciOiJFZDI1NTE5Iiwia2lkIjoiU1lOVEhFVElDLW9wLWtleS0xIn0seyJraWQiOiJrOSIsIm5vdGUiOiL_In1dfQ",
+      "expect": {
+        "set": "refused"
+      },
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    }
+  ],
+  "pinned": [
+    {
+      "id": "pinned-good-key-alone",
+      "about": "Control: the key the token names.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-unselected-unknown-kty",
+      "about": "A pinned object of an unknown key type beside the good key. It is an object of JSON data; it is never selected.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "XYZ",
+          "alg": "FUTURE-1",
+          "kid": "k9"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-unselected-nested-32-deep",
+      "about": "A pinned key nested as deep as the strict reader allows.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-unselected",
+          "x5c": [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        []
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-empty-list",
+      "about": "An issuer pinned with no keys: an act whose word names it is invalid before any fetch (section 4, N7).",
+      "entries": [],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": false,
+        "reason": "step2.pinned-no-keys"
+      }
+    },
+    {
+      "id": "pinned-entry-string",
+      "about": "A pinned entry that is a string.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        "not a key"
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-entry-number",
+      "about": "A pinned entry that is a number.",
+      "entries": [
+        7,
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-entry-null",
+      "about": "A pinned entry that is null.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        null
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-entry-true",
+      "about": "A pinned entry that is true.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        true
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-entry-array",
+      "about": "A pinned entry that is an array holding a key.",
+      "entries": [
+        [
+          {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+            "alg": "Ed25519",
+            "kid": "SYNTHETIC-op-key-1"
+          }
+        ]
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-unselected-unpaired-surrogate",
+      "about": "A pinned key, not the one the token names, holds an unpaired surrogate.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-unselected",
+          "note": "\ud800"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-unselected-member-name-unpaired-surrogate",
+      "about": "A pinned key has a member name with an unpaired surrogate.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-unselected",
+          "\ud800": "x"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-unselected-nested-33-deep",
+      "about": "A pinned key nested deeper than the strict reader allows.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEI",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-unselected",
+          "x5c": [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        [
+                                                                          []
+                                                                        ]
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-selected-key-x-unused-bits",
+      "about": "The pinned key the token names has its x written with an unused last bit set.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKl",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-unselected-key-x-unused-bits",
+      "about": "A pinned key the token does not name has its x written with an unused last bit set.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEJ",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-unselected"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-key-without-alg-x-unused-bits",
+      "about": "A pinned Ed25519 key with no alg has its x written with an unused last bit set. A key without alg is never selected, and this is not an error.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "kid": "SYNTHETIC-no-alg",
+          "x": "rR58Izqy74_PusyWlnHZl5JKp8xzTQXpLlR4E_3rEEJ"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-key-unknown-alg-pub-unused-bits",
+      "about": "A pinned key whose alg is not a row of Appendix B has a pub that is not such an encoding. It is never selected, and this is not an error.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "AKP",
+          "alg": "SYNTHETIC-UNKNOWN-ALG",
+          "kid": "SYNTHETIC-other",
+          "pub": "QR"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-es256-key-y-unused-bits",
+      "about": "A pinned ES256 key the token does not name has its y written with an unused last bit set.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "rjKOYuzPVY4wuee9_LNNT4yDnjZgrCH4x1HnfF4nRC0",
+          "y": "1ldDbQDK__7UqMotxejzQ8-ZJloNkPDCpLUCHIcxRep",
+          "alg": "ES256",
+          "kid": "SYNTHETIC-es256"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-ed25519-key-stray-y-not-base64url",
+      "about": "A pinned Ed25519 key carries a member y that is not base64url. The Ed25519 row reads x only.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1",
+          "y": "not base64url!"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    },
+    {
+      "id": "pinned-key-x-padded",
+      "about": "A pinned key whose x carries `=` padding.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk=",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        }
+      ],
+      "configuration": "refused"
+    },
+    {
+      "id": "pinned-selected-key-x-is-number",
+      "about": "The pinned key the token names has an x that is a number. The rule on encodings speaks of a string member, and the entry can be read, so the list is accepted; the key fails its row's checks when it is selected, and the token is invalid.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": 7,
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": false,
+        "reason": "step2.token-invalid"
+      }
+    },
+    {
+      "id": "pinned-unknown-kty-member-not-base64url",
+      "about": "A pinned object of an unknown key type and alg has a member x that is not base64url. Appendix B reads nothing in it; it is never selected.",
+      "entries": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "dHyTI8sHmZP088iOKGiNMOHENBnqtiOyz3kg4iRKNKk",
+          "alg": "Ed25519",
+          "kid": "SYNTHETIC-op-key-1"
+        },
+        {
+          "kty": "XYZ",
+          "alg": "FUTURE-1",
+          "kid": "k9",
+          "x": "not base64url!"
+        }
+      ],
+      "configuration": "accepted",
+      "verdict": {
+        "valid": true
+      }
+    }
+  ]
+}

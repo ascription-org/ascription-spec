@@ -1,0 +1,26 @@
+{
+  "name": "ascription-reference",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DRAFT. No outside cryptographic review has been made. Not for production use. Reference verifier and synthetic test cases for the Ascription attribution check.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "vectors:check": "node tools/generate_vectors.ts --check && node tools/check_vectors.ts",
+    "gates": "npm run typecheck && npm test && npm run vectors:check"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.1"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.8.0",
+    "@types/node": "26.6.12",
+    "jose": "6.3.1",
+    "typescript": "7.1.2"
+  }
+}
